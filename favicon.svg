@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="256" fill="#4A148C"/>
+  
+  <!-- Gold Cross -->
+  <rect x="226" y="140" width="60" height="232" fill="#FFD700" rx="8"/>
+  <rect x="156" y="210" width="200" height="60" fill="#FFD700" rx="8"/>
+  
+  <!-- Bishop's Mitre (Hat) -->
+  <path d="M 180 140 L 256 80 L 332 140 L 320 180 L 192 180 Z" fill="#FFD700"/>
+  <circle cx="256" cy="140" r="15" fill="#FFFFFF"/>
+</svg>
