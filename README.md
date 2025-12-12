@@ -112,3 +112,4 @@ Bishop Katongole Victours Vincent is a devoted servant of God, called to shepher
 ---
 
 Built with ❤️ for the glory of God | Kampala, Uganda
+# ishop-katongole-portfolio
