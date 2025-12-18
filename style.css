@@ -137,6 +137,61 @@
 }
 
 /* ===================================
+   TOAST NOTIFICATIONS
+   =================================== */
+.toast-container {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  z-index: 10000;
+}
+
+.toast {
+  background: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 300px;
+  transform: translateX(120%);
+  transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  border-left: 5px solid;
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast.success {
+  border-color: #25D366;
+}
+
+.toast.error {
+  border-color: #ff3333;
+}
+
+.toast-icon {
+  font-size: 1.5rem;
+}
+
+.toast-content h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-dark);
+}
+
+.toast-content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+
+/* ===================================
    BACK TO TOP BUTTON
    =================================== */
 .back-to-top {
@@ -370,6 +425,28 @@ p {
 }
 
 /* ===================================
+   LANGUAGE SWITCHER
+   =================================== */
+.lang-switch {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--accent-gold);
+  color: var(--primary-purple);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lang-switch:hover {
+  background: var(--accent-gold);
+  color: var(--primary-purple);
+}
+
+/* ===================================
    HERO SECTION
    =================================== */
 .hero {
@@ -518,6 +595,20 @@ p {
 .cta-button:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-lg);
+}
+
+.cta-button.secondary {
+  background: transparent;
+  border: 2px solid var(--accent-gold);
+  color: var(--accent-gold);
+  padding: 0.5rem 1.5rem;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+
+.cta-button.secondary:hover {
+  background: var(--accent-gold);
+  color: var(--primary-purple);
 }
 
 /* ===================================
@@ -779,6 +870,41 @@ section {
 
 .teaching-bg {
   background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+
+.gallery-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 2rem;
+  padding: 1rem;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+  z-index: 10002;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-btn:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.gallery-prev {
+  left: 20px;
+}
+
+.gallery-next {
+  right: 20px;
 }
 
 .gallery-overlay {

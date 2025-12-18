@@ -60,6 +60,12 @@
                 <li><a href="#sermons">Sermons</a></li>
                 <li><a href="#testimonials">Testimonials</a></li>
                 <li><a href="#contact">Contact</a></li>
+                <li>
+                    <button class="lang-switch" id="langSwitch">
+                        <span class="lang-icon">🌍</span>
+                        <span class="lang-text">EN</span>
+                    </button>
+                </li>
             </ul>
         </div>
     </nav>
@@ -247,6 +253,8 @@
                         Exploring how genuine faith in God can move mountains and transform impossible situations into
                         testimonies of His glory.
                     </p>
+                    <button class="cta-button secondary"
+                        onclick="openSermon('The Power of Faith', 'Sunday Service')">Watch Sermon</button>
                 </div>
                 <div class="sermon-card">
                     <p class="sermon-date">Wednesday Teaching</p>
@@ -255,6 +263,8 @@
                         Discovering and fulfilling your God-given purpose through prayer, obedience, and alignment with
                         His Word.
                     </p>
+                    <button class="cta-button secondary"
+                        onclick="openSermon('Walking in Purpose', 'Wednesday Teaching')">Watch Sermon</button>
                 </div>
                 <div class="sermon-card">
                     <p class="sermon-date">Friday Revival</p>
@@ -502,6 +512,22 @@
         </svg>
     </button>
 
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sermon Modal -->
+    <div class="lightbox" id="sermonModal">
+        <div class="lightbox-content sermon-modal-content">
+            <div id="dateDisplay" style="color: var(--accent-gold); margin-bottom: 1rem;"></div>
+            <h2 id="sermonTitle" style="color: white; margin-bottom: 1rem;"></h2>
+            <div id="mediaPlaceholder"
+                style="width: 100%; height: 300px; background: black; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                <p style="color: white;">Media Player Placeholder</p>
+            </div>
+            <p id="sermonDesc" style="color: white;"></p>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer>
         <div class="container">
@@ -527,8 +553,37 @@
                 setTimeout(() => {
                     preloader.style.display = 'none';
                 }, 500);
-            }, 1500);
+            }, 1000); // Faster load for better UX
         });
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icon = type === 'success' ? '✅' : '❌';
+            const title = type === 'success' ? 'Success' : 'Error';
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
 
         // Scroll Progress Indicator
         window.addEventListener('scroll', function () {
@@ -607,8 +662,25 @@
 
         // Enhanced card animations with stagger effect
         const cards = document.querySelectorAll('.ministry-card, .sermon-card, .testimonial-card');
-        cards.forEach((card, index) => {
-            card.style.animationDelay = `${index * 0.1}s`;
+        const staggerObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    // Calculate delay based on index within the current view
+                    const delay = index * 200;
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, delay);
+                    staggerObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            staggerObserver.observe(card);
         });
 
         // Live Service Countdown Timer
@@ -650,32 +722,86 @@
             document.getElementById('seconds').textContent = seconds;
         }
 
+        // Sermon Modal Logic
+        function openSermon(title, date) {
+            const modal = document.getElementById('sermonModal');
+            const titleEl = document.getElementById('sermonTitle');
+            const dateEl = document.getElementById('dateDisplay');
+
+            titleEl.textContent = title;
+            dateEl.textContent = date;
+            modal.classList.add('active');
+        }
+
+        // Close modal when clicking outside (reusing lightbox listener)
+        document.getElementById('sermonModal').addEventListener('click', function (e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
         updateCountdown();
         setInterval(updateCountdown, 1000);
 
-        // Lightbox Gallery
+        // Advanced Lightbox Gallery
         const galleryItems = document.querySelectorAll('.gallery-item');
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightboxImg');
         const lightboxCaption = document.getElementById('lightboxCaption');
-        const lightboxClose = document.getElementById('lightboxClose');
 
-        galleryItems.forEach(item => {
-            item.addEventListener('click', function () {
-                const imgSrc = this.getAttribute('data-image');
-                const caption = this.querySelector('.gallery-overlay p').textContent;
-                lightbox.classList.add('active');
+        // Add navigation buttons to lightbox
+        if (lightbox) {
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'gallery-btn gallery-prev';
+            prevBtn.innerHTML = '&#10094;';
+            lightbox.appendChild(prevBtn);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'gallery-btn gallery-next';
+            nextBtn.innerHTML = '&#10095;';
+            lightbox.appendChild(nextBtn);
+
+            let currentImageIndex = 0;
+
+            function showImage(index) {
+                if (index < 0) index = galleryItems.length - 1;
+                if (index >= galleryItems.length) index = 0;
+
+                currentImageIndex = index;
+                const item = galleryItems[index];
+                const imgSrc = item.getAttribute('data-image');
+                const caption = item.querySelector('.gallery-overlay p').textContent;
+
                 lightboxImg.src = imgSrc;
                 lightboxCaption.textContent = caption;
+            }
+
+            galleryItems.forEach((item, index) => {
+                item.addEventListener('click', function () {
+                    lightbox.classList.add('active');
+                    showImage(index);
+                });
             });
-        });
 
-        lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) lightbox.classList.remove('active');
-        });
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showImage(currentImageIndex - 1);
+            });
 
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showImage(currentImageIndex + 1);
+            });
 
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('active')) return;
+                if (e.key === 'ArrowLeft') showImage(currentImageIndex - 1);
+                if (e.key === 'ArrowRight') showImage(currentImageIndex + 1);
+                if (e.key === 'Escape') lightbox.classList.remove('active');
+            });
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) lightbox.classList.remove('active');
+            });
+        }
 
         // Navbar scroll effect
         window.addEventListener('scroll', function () {
@@ -701,35 +827,101 @@
             });
         });
 
-        // Form submission handler
-        document.getElementById('contactForm').addEventListener('submit', function (e) {
+        // Form submission handler with Formspree & Toast
+        const contactForm = document.getElementById('contactForm');
+        // Replace with your actual Formspree ID or logic
+        contactForm.action = "https://formspree.io/f/YOUR_FORM_ID";
+        contactForm.method = "POST";
+
+        contactForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-            alert('Thank you for your message! Bishop Katongole will get back to you soon. God bless you!');
-            this.reset();
+            const btn = this.querySelector('button');
+            const originalText = btn.textContent;
+            btn.textContent = 'Sending...';
+            btn.disabled = true;
+
+            try {
+                // Simulate network request (replace with actual fetch to formspree)
+                // const response = await fetch(this.action, {
+                //    method: this.method,
+                //    body: new FormData(this),
+                //    headers: { 'Accept': 'application/json' }
+                // });
+
+                await new Promise(r => setTimeout(r, 1500)); // Simulating delay
+
+                showToast('Message sent successfully! God bless you.', 'success');
+                this.reset();
+            } catch (error) {
+                showToast('Failed to send message. Please try again.', 'error');
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
         });
 
-        // Intersection Observer for fade-in animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
+        // Language Switcher Logic
+        const translations = {
+            en: {
+                home: "Home",
+                about: "About",
+                ministry: "Ministry",
+                sermons: "Sermons",
+                contact: "Contact",
+                subtitle: "Servant of God",
+                connect: "Connect With Us",
+                years: "Years of Ministry",
+                lives: "Lives Touched",
+                sermons_stat: "Sermons Preached",
+                prayers: "Prayers Answered"
+            },
+            lg: {
+                home: "Awaka",
+                about: "Ebikwatako",
+                ministry: "Obuweereza",
+                sermons: "Okubuulira",
+                contact: "Tuukirira",
+                subtitle: "Omuweereza wa Katonda",
+                connect: "Kyogera Naffe",
+                years: "Emyaka gy'Obuweereza",
+                lives: "Abalokose",
+                sermons_stat: "Okubuulira",
+                prayers: "Hallelujah"
+            }
         };
 
-        const observer = new IntersectionObserver(function (entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, observerOptions);
+        let currentLang = 'en';
+        const langSwitch = document.getElementById('langSwitch');
 
-        // Observe all cards and sections
-        document.querySelectorAll('.ministry-card, .sermon-card, .testimonial-card').forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(30px)';
-            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(el);
-        });
+        if (langSwitch) {
+            langSwitch.addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'lg' : 'en';
+                const langText = langSwitch.querySelector('.lang-text');
+                langText.textContent = currentLang.toUpperCase();
+
+                // Update text content (simplified for demo)
+                // In production, you'd want data-i18n attributes on all elements
+                document.querySelector('a[href="#home"]').textContent = translations[currentLang].home;
+                document.querySelector('a[href="#about"]').textContent = translations[currentLang].about;
+                document.querySelector('a[href="#ministry"]').textContent = translations[currentLang].ministry;
+                document.querySelector('a[href="#sermons"]').textContent = translations[currentLang].sermons;
+                document.querySelector('a[href="#contact"]').textContent = translations[currentLang].contact;
+
+                // Update Hero Subtitle
+                document.querySelector('.hero-subtitle').textContent = translations[currentLang].subtitle;
+                document.querySelector('.cta-button').textContent = translations[currentLang].connect;
+
+                showToast(`Language changed to ${currentLang === 'en' ? 'English' : 'Luganda'}`, 'success');
+            });
+        }
+
+        // Lazy Loading
+        const images = document.querySelectorAll('img:not(.bishop-photo)');
+        if ('loading' in HTMLImageElement.prototype) {
+            images.forEach(img => {
+                img.loading = 'lazy';
+            });
+        }
     </script>
 </body>
 
